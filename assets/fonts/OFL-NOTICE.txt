@@ -1,0 +1,3 @@
+Cinzel (c) Natanael Gama and Source Sans 3 (c) Adobe are licensed under the
+SIL Open Font License, Version 1.1 — https://openfontlicense.org
+Font files from the Fontsource project (https://fontsource.org).

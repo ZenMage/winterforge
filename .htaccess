@@ -1,0 +1,43 @@
+# Winterforge — Apache settings for cPanel hosting
+
+DirectoryIndex index.php
+Options -Indexes
+ErrorDocument 404 /404.php
+
+# Uncomment once SSL (AutoSSL / Let's Encrypt) is active on the domain
+# to force https:// and www.
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} off [OR]
+#   RewriteCond %{HTTP_HOST} !^www\. [NC]
+#   RewriteRule ^ https://www.winterforge.com%{REQUEST_URI} [L,R=301]
+# </IfModule>
+
+# Block hidden files, the deploy config and docs
+<FilesMatch "^\.|\.(md|yml|yaml|log|ini|sh)$">
+  Require all denied
+</FilesMatch>
+<Files "LICENSE">
+  Require all denied
+</Files>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml text/xml application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 6 months"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/x-icon "access plus 6 months"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>

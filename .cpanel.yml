@@ -1,0 +1,18 @@
+---
+# cPanel Git Version Control deployment.
+# In cPanel > Git Version Control > Manage > "Pull or Deploy":
+#   1. "Update from Remote"  (pulls the latest from GitHub)
+#   2. "Deploy HEAD Commit"  (runs the tasks below)
+#
+# DEPLOYPATH is where the live site lives. $HOME is your cPanel home folder,
+# so this deploys to /home/<your-cpanel-username>/public_html/.
+# If the site is an addon domain, change it to that domain's document root,
+# e.g. $HOME/winterforge.com/
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp index.php shop.php custom.php about.php contact.php 404.php $DEPLOYPATH
+    - /bin/cp .htaccess favicon.ico robots.txt sitemap.xml $DEPLOYPATH
+    - /bin/cp -R includes $DEPLOYPATH
+    - /bin/cp -R assets $DEPLOYPATH
