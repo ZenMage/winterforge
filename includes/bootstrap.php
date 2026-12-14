@@ -178,7 +178,7 @@ function asset(string $path): string
 /** Built-in image under assets/img/. */
 function img(string $path): string
 {
-    return url('assets/img/' . ltrim($path, '/'));
+    return file_url('assets/img/' . ltrim($path, '/'));
 }
 
 /** URL for a site-root-relative file path such as a product image. */
@@ -188,7 +188,9 @@ function file_url(string $path): string
     if ($path === '') {
         $path = 'assets/img/placeholder.jpg';
     }
-    return url($path);
+    // Version string so browsers fetch a replaced photo instead of an old cached copy.
+    $file = SITE_ROOT . '/' . $path;
+    return url($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
 
 /** Path (site-root-relative) for one of the replaceable site images. */
