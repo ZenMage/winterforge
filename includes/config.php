@@ -14,15 +14,15 @@ return [
     'established'   => 2018,
     'owner_name'    => '',                       // e.g. 'John Smith' — shown on the About page if set
     'region'        => 'Ontario, Canada',        // shown publicly; keep general if you work from home
-    'site_url'      => 'https://www.winterforge.com',
+    'site_url'      => 'https://www.winterforge.ca',
 
     // ---- Contact ----------------------------------------------------------
     // Where contact-form messages are delivered.
-    'contact_to'    => 'info@winterforge.com',
+    'contact_to'    => 'info@winterforge.ca',
     // "From" address for form emails. Must be a mailbox on YOUR domain or cPanel
     // mail servers (and Gmail) will reject/spam it. Create it in cPanel > Email Accounts.
-    'mail_from'     => 'noreply@winterforge.com',
-    'public_email'  => 'info@winterforge.com',   // shown on the site; '' to hide
+    'mail_from'     => 'noreply@winterforge.ca',
+    'public_email'  => 'info@winterforge.ca',   // shown on the site; '' to hide
     'phone'         => '',                       // e.g. '705-555-0123'; '' to hide
 
     // ---- Social (leave '' to hide) ---------------------------------------

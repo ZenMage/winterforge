@@ -31,7 +31,7 @@ Plain PHP (7.4+ / 8.x), no database and no build step. It runs on any cPanel hos
 Messages go to `contact_to` in `config.php` and are sent through the server's PHP `mail()`.
 For delivery to work:
 
-1. In cPanel, open **Email Accounts** and create the `mail_from` address (default `noreply@winterforge.com`).
+1. In cPanel, open **Email Accounts** and create the `mail_from` address (default `noreply@winterforge.ca`).
 2. Make sure SPF and DKIM are valid under **Email Deliverability**.
 
 The form uses a CSRF token, a hidden honeypot field and a minimum fill time to keep out spam bots.

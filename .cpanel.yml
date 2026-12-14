@@ -7,7 +7,7 @@
 # DEPLOYPATH is where the live site lives. $HOME is your cPanel home folder,
 # so this deploys to /home/<your-cpanel-username>/public_html/.
 # If the site is an addon domain, change it to that domain's document root,
-# e.g. $HOME/winterforge.com/
+# e.g. $HOME/winterforge.ca/
 deployment:
   tasks:
     - export DEPLOYPATH=$HOME/public_html/

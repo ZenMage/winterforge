@@ -13,7 +13,7 @@ require __DIR__ . '/includes/header.php';
 
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only"><?= e(cfg('business_name')) ?> — <?= e(cfg('tagline')) ?> in <?= e(cfg('region')) ?></h1>
-  <img class="hero-img" src="<?= e(img('hero-banner.jpg')) ?>" width="2400" height="1350"
+  <img class="hero-img" src="<?= e(img('hero-banner.jpg')) ?>" width="2400" height="1275"
        alt="The Winterforge workshop in winter: a glowing gas forge, an anvil with a hot scroll of iron, and a bench of hand-forged hooks, hinges and candle holders. Handcrafted ironwork and custom forged goods, established 2018.">
   <div class="hero-fade" aria-hidden="true"></div>
 </section>
