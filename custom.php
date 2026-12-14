@@ -2,14 +2,14 @@
 require __DIR__ . '/includes/bootstrap.php';
 
 $page_title = 'Custom Ironwork & Commissions';
-$page_desc  = 'Commission custom hand-forged ironwork in Ontario: railings, gate and door hardware, signs, hooks, fireplace tools, gifts and restoration work from Winterforge.';
+$page_desc  = 'Commission custom hand-forged ironwork in Ontario: knives, cheese cutters, fire pokers, tools, railings, gate and door hardware, gifts and restoration work from Winterforge.';
 $active     = 'custom';
 
 $ideas = [
-    ['Railings & Gates', 'Stair and porch railings, garden gates, latches and hinges.'],
+    ['Knives & Cheese Cutters', 'Kitchen, utility and outdoor knives and cheese cutters, made to your size and style.'],
+    ['Railings, Gates & Signs', 'Porch railings, garden gates, latches, house numbers and sign brackets.'],
     ['Door & Cabinet Hardware', 'Strap hinges, pulls, thumb latches and brackets made to fit.'],
-    ['Signs & Brackets', 'Shop signs, house numbers and hanging-sign brackets.'],
-    ['Hearth & Home', 'Fireplace sets, log racks, pot racks and curtain rods.'],
+    ['Fire Pokers & Hearth', 'Fire pokers, fireplace sets, log racks and pot racks.'],
     ['Gifts & Keepsakes', 'Wedding and iron-anniversary gifts, initials, personalised pieces.'],
     ['Repair & Restoration', 'Replacement parts for antique hardware, tools and farm pieces.'],
 ];
@@ -17,11 +17,11 @@ $ideas = [
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="page-hero" style="--hero-bg:url('<?= e(img('anvil.jpg')) ?>')">
+<section class="page-hero" style="--hero-bg:url('<?= e(site_img('anvil')) ?>')">
   <div class="container">
     <p class="eyebrow">Custom forged goods</p>
     <h1>Commissions</h1>
-    <p class="lead">If you can picture it, it can probably be forged. Custom work is designed with you, sized to your space and made one piece at a time.</p>
+    <div class="lead"><?= txt_paras('custom_intro') ?></div>
   </div>
 </section>
 
@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<section class="cta-band" id="start" style="--cta-bg:url('<?= e(img('forge.jpg')) ?>')">
+<section class="cta-band" id="start" style="--cta-bg:url('<?= e(site_img('forge')) ?>')">
   <div class="container cta-inner">
     <h2>Ready to start?</h2>
     <p>Send the details and I'll get back to you with questions or a quote.</p>

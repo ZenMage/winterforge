@@ -2,19 +2,21 @@
 require __DIR__ . '/includes/bootstrap.php';
 
 $page_title = '';
-$page_desc  = 'Winterforge is an Ontario blacksmith making hand-forged hooks, hardware, hearth tools, housewares and custom ironwork. Est. ' . cfg('established') . '.';
+$page_desc  = 'Winterforge is an Ontario blacksmith making hand-forged cheese cutters, knives, fire pokers, tools, hooks, hardware and custom ironwork. Est. ' . cfg('established') . '.';
 $active     = 'home';
 $body_class = 'page-home';
 
-$featured = array_slice($PRODUCTS, 0, 3);
+$featured = products_featured(3);
+[$hero_w, $hero_h] = img_size(site_img_path('hero'));
+[$forge_w, $forge_h] = img_size(site_img_path('forge'));
 
 require __DIR__ . '/includes/header.php';
 ?>
 
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title" class="sr-only"><?= e(cfg('business_name')) ?> — <?= e(cfg('tagline')) ?> in <?= e(cfg('region')) ?></h1>
-  <img class="hero-img" src="<?= e(img('hero-banner.jpg')) ?>" width="2400" height="1275"
-       alt="The Winterforge workshop in winter: a glowing gas forge, an anvil with a hot scroll of iron, and a bench of hand-forged hooks, hinges and candle holders. Handcrafted ironwork and custom forged goods, established 2018.">
+  <img class="hero-img" src="<?= e(site_img('hero')) ?>" width="<?= $hero_w ?>" height="<?= $hero_h ?>"
+       alt="The Winterforge workshop in winter: a glowing forge, an anvil with a hot scroll of iron, and a bench of hand-forged ironwork.">
   <div class="hero-fade" aria-hidden="true"></div>
 </section>
 
@@ -22,8 +24,8 @@ require __DIR__ . '/includes/header.php';
   <div class="container intro-inner">
     <?= snowflake('flake flake-lg') ?>
     <p class="eyebrow">Blacksmithing in <?= e(cfg('region')) ?> · Est. <?= e(cfg('established')) ?></p>
-    <h2 class="display">Iron, shaped by hand,<br>made to outlast the winter.</h2>
-    <p class="lead">Every piece that leaves Winterforge is heated in the forge, worked on the anvil and finished by hand: hooks, hinges, hearth tools, housewares and one-off commissions built to be used every day for generations.</p>
+    <h2 class="display"><?= txt_line('home_headline') ?></h2>
+    <div class="lead"><?= txt_paras('home_lead') ?></div>
     <div class="btn-row">
       <a class="btn btn-ember" href="<?= e(url('shop.php')) ?>">Browse the Ironware</a>
       <a class="btn btn-steel" href="<?= e(url('custom.php')) ?>">Start a Custom Order</a>
@@ -45,9 +47,9 @@ require __DIR__ . '/includes/header.php';
         <p>Railings, gate hardware, signs, gifts and restoration parts, designed with you and forged to your measurements.</p>
       </article>
       <article class="plaque pillar">
-        <svg class="pillar-icon" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M32 6v10"/><path d="M24 16h16v6H24z" fill="currentColor"/><path d="M28 22c0 6 8 6 8 12s-8 6-8 12 8 6 8 6"/><path d="M18 58h28"/></g></svg>
-        <h3>Handforged Housewares</h3>
-        <p>Candle holders, hooks, trivets and fireplace sets: functional pieces with the warmth only hand-worked iron has.</p>
+        <svg class="pillar-icon" viewBox="0 0 64 64" aria-hidden="true"><g fill="currentColor"><path d="M10 44L44 10c5-5 12-4 13 1L26 46z"/><path d="M24 44l-7 7 4 4 7-7z"/><path d="M19 49l-9 9a3 3 0 0 1-4-4l9-9z"/></g></svg>
+        <h3>Kitchen, Hearth &amp; Tools</h3>
+        <p>Cheese cutters, knives, fire pokers and working tools: functional pieces with the warmth only hand-worked iron has.</p>
       </article>
     </div>
   </div>
@@ -58,20 +60,10 @@ require __DIR__ . '/includes/header.php';
     <div class="section-head">
       <p class="eyebrow">From the bench</p>
       <h2>Featured Ironwork</h2>
-      <p class="muted">A few of the pieces regularly coming off the anvil. Each one is made to order, so no two are exactly alike.</p>
+      <div class="muted"><?= txt_paras('home_featured_intro') ?></div>
     </div>
     <div class="product-grid">
-      <?php foreach ($featured as $p): ?>
-        <article class="product-card">
-          <div class="product-media"><img src="<?= e(img($p['image'])) ?>" alt="<?= e($p['name']) ?>" loading="lazy" width="800" height="600"></div>
-          <div class="product-body">
-            <p class="product-cat"><?= e($p['category']) ?></p>
-            <h3><?= e($p['name']) ?></h3>
-            <p><?= e($p['summary']) ?></p>
-            <p class="product-price"><?= e(price_label($p)) ?></p>
-          </div>
-        </article>
-      <?php endforeach; ?>
+      <?php $card_heading = 'h3'; foreach ($featured as $p) { include __DIR__ . '/includes/product-card.php'; } ?>
     </div>
     <div class="center mt-lg"><a class="btn btn-steel" href="<?= e(url('shop.php')) ?>">See All Ironware</a></div>
   </div>
@@ -80,7 +72,7 @@ require __DIR__ . '/includes/header.php';
 <section class="section">
   <div class="container split">
     <div class="split-media framed">
-      <img src="<?= e(img('forge.jpg')) ?>" alt="Gas forge glowing orange inside the Winterforge workshop" loading="lazy" width="1000" height="586">
+      <img src="<?= e(site_img('forge')) ?>" alt="The forge glowing orange inside the Winterforge workshop" loading="lazy" width="<?= $forge_w ?>" height="<?= $forge_h ?>">
     </div>
     <div class="split-body">
       <p class="eyebrow">How it's made</p>
@@ -94,10 +86,10 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<section class="cta-band" style="--cta-bg:url('<?= e(img('anvil.jpg')) ?>')">
+<section class="cta-band" style="--cta-bg:url('<?= e(site_img('anvil')) ?>')">
   <div class="container cta-inner">
-    <h2>Have something in mind?</h2>
-    <p>Tell me what you're picturing — a gate latch, a set of hooks for the mudroom, a gift that'll last a lifetime — and I'll quote it.</p>
+    <h2><?= txt_line('home_cta_title') ?></h2>
+    <?= txt_paras('home_cta_text') ?>
     <a class="btn btn-ember" href="<?= e(url('contact.php?type=custom')) ?>">Request a Quote</a>
   </div>
 </section>

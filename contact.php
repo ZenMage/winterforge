@@ -14,7 +14,7 @@ $types = [
 $budgets = ['', 'Under $100', '$100 – $250', '$250 – $500', '$500 – $1,000', 'Over $1,000', 'Not sure yet'];
 
 $product_names = [];
-foreach ($PRODUCTS as $p) { $product_names[$p['slug']] = $p['name']; }
+foreach (products_visible() as $p) { $product_names[$p['slug']] = $p['name']; }
 
 $errors = [];
 $old    = [
@@ -137,7 +137,7 @@ $aria = function (string $field) use ($errors): string {
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="page-hero page-hero-sm" style="--hero-bg:url('<?= e(img('workshop-table.jpg')) ?>')">
+<section class="page-hero page-hero-sm" style="--hero-bg:url('<?= e(site_img('workshop')) ?>')">
   <div class="container">
     <p class="eyebrow">Orders · Commissions · Questions</p>
     <h1>Contact the Forge</h1>
@@ -148,7 +148,7 @@ require __DIR__ . '/includes/header.php';
   <div class="container contact-grid">
     <div class="contact-info">
       <h2>Let's talk iron</h2>
-      <p>Whether you're ordering from the shop, planning a custom piece or just have a question, send a note and I'll get back to you, usually within a couple of days. I'm often at the anvil.</p>
+      <?= txt_paras('contact_intro') ?>
       <ul class="info-list">
         <?php if (cfg('public_email')): ?>
           <li><span class="info-label">Email</span><a href="mailto:<?= e(cfg('public_email')) ?>"><?= e(cfg('public_email')) ?></a></li>

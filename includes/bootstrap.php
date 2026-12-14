@@ -1,8 +1,16 @@
 <?php
 /**
- * Loaded at the top of every page.
+ * Loaded at the top of every page (public site and admin).
+ *
+ * Content lives in two layers:
+ *   1. Defaults in the repo:  includes/config.php, includes/products.php, includes/content.php
+ *   2. Your edits from /admin: data/*.json (never in git, never overwritten by a deploy)
+ * Anything saved in data/ wins over the defaults.
  */
 define('WF_APP', true);
+define('SITE_ROOT', dirname(__DIR__));
+define('DATA_DIR', SITE_ROOT . '/data');
+define('UPLOAD_DIR', SITE_ROOT . '/uploads');
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
@@ -19,8 +27,67 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$CONFIG   = require __DIR__ . '/config.php';
-$PRODUCTS = require __DIR__ . '/products.php';
+/* ---------------------------------------------------------------------------
+ * JSON data store
+ * ------------------------------------------------------------------------- */
+
+function data_load(string $name)
+{
+    $file = DATA_DIR . '/' . $name . '.json';
+    if (!is_file($file)) {
+        return null;
+    }
+    $data = json_decode((string) file_get_contents($file), true);
+    return is_array($data) ? $data : null;
+}
+
+function data_save(string $name, array $data): bool
+{
+    if (!is_dir(DATA_DIR) && !@mkdir(DATA_DIR, 0755, true)) {
+        return false;
+    }
+    $file = DATA_DIR . '/' . $name . '.json';
+    $tmp  = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($json === false || file_put_contents($tmp, $json, LOCK_EX) === false) {
+        @unlink($tmp);
+        return false;
+    }
+    return rename($tmp, $file);
+}
+
+/* ---------------------------------------------------------------------------
+ * Load everything
+ * ------------------------------------------------------------------------- */
+
+$CONFIG = require __DIR__ . '/config.php';
+$saved  = data_load('settings');
+if ($saved) {
+    $CONFIG = array_merge($CONFIG, array_intersect_key($saved, $CONFIG));
+}
+
+$CONTENT_DEFAULTS = require __DIR__ . '/content.php';
+$CONTENT = $CONTENT_DEFAULTS;
+$saved   = data_load('content');
+if ($saved) {
+    foreach ($CONTENT as $key => $def) {
+        if (isset($saved[$key]) && is_string($saved[$key])) {
+            $CONTENT[$key]['value'] = $saved[$key];
+        }
+    }
+}
+
+$IMAGE_SLOTS = require __DIR__ . '/images.php';
+$IMAGE_OVERRIDES = data_load('images') ?: [];
+
+$PRODUCTS = data_load('products');
+if ($PRODUCTS === null) {
+    $PRODUCTS = require __DIR__ . '/products.php';
+}
+
+/* ---------------------------------------------------------------------------
+ * Helpers
+ * ------------------------------------------------------------------------- */
 
 /** HTML-escape. */
 function e($value): string
@@ -28,20 +95,68 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Read a config value. */
+/** Read a setting. */
 function cfg(string $key, $default = '')
 {
     global $CONFIG;
     return $CONFIG[$key] ?? $default;
 }
 
-/** Base path of the site (works at the domain root or in a sub-folder). */
+/** Raw page text by key. */
+function txt(string $key): string
+{
+    global $CONTENT;
+    return isset($CONTENT[$key]) ? (string) $CONTENT[$key]['value'] : '';
+}
+
+/** Page text, escaped, with single line breaks kept as <br>. */
+function txt_line(string $key): string
+{
+    return nl2br(e(trim(txt($key))), false);
+}
+
+/** Page text, escaped, split into <p> paragraphs on blank lines. */
+function txt_paras(string $key): string
+{
+    $out = '';
+    foreach (preg_split('/\R\s*\R/', trim(txt($key))) as $para) {
+        if (trim($para) !== '') {
+            $out .= '<p>' . nl2br(e(trim($para)), false) . "</p>\n";
+        }
+    }
+    return $out;
+}
+
+/** Visible products, in order. */
+function products_visible(): array
+{
+    global $PRODUCTS;
+    return array_values(array_filter($PRODUCTS, function ($p) {
+        return !isset($p['visible']) || $p['visible'];
+    }));
+}
+
+/** Featured products (falls back to the first three). */
+function products_featured(int $limit = 3): array
+{
+    $vis  = products_visible();
+    $feat = array_values(array_filter($vis, function ($p) { return !empty($p['featured']); }));
+    return array_slice($feat ?: $vis, 0, $limit);
+}
+
+/** Base path of the site, also correct from inside /admin. */
 function base_path(): string
 {
     static $base = null;
     if ($base === null) {
-        $dir  = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
-        $base = rtrim($dir, '/') . '/';
+        $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+        $fileDir   = realpath(dirname($_SERVER['SCRIPT_FILENAME'] ?? SITE_ROOT . '/index.php')) ?: SITE_ROOT;
+        $root      = realpath(SITE_ROOT) ?: SITE_ROOT;
+        $sub       = str_replace('\\', '/', substr($fileDir, strlen($root)));   // e.g. "/admin" or ""
+        if ($sub !== '' && substr($scriptDir, -strlen($sub)) === $sub) {
+            $scriptDir = substr($scriptDir, 0, -strlen($sub));
+        }
+        $base = rtrim($scriptDir, '/') . '/';
     }
     return $base;
 }
@@ -55,20 +170,52 @@ function url(string $path = ''): string
 /** Asset URL with a cache-busting version based on the file's modified time. */
 function asset(string $path): string
 {
-    $file = dirname(__DIR__) . '/assets/' . ltrim($path, '/');
+    $file = SITE_ROOT . '/assets/' . ltrim($path, '/');
     $v    = is_file($file) ? filemtime($file) : 1;
     return url('assets/' . ltrim($path, '/')) . '?v=' . $v;
 }
 
-/** Plain image URL (no version string). */
+/** Built-in image under assets/img/. */
 function img(string $path): string
 {
     return url('assets/img/' . ltrim($path, '/'));
 }
 
+/** URL for a site-root-relative file path such as a product image. */
+function file_url(string $path): string
+{
+    $path = ltrim($path, '/');
+    if ($path === '') {
+        $path = 'assets/img/placeholder.jpg';
+    }
+    return url($path);
+}
+
+/** Path (site-root-relative) for one of the replaceable site images. */
+function site_img_path(string $slot): string
+{
+    global $IMAGE_SLOTS, $IMAGE_OVERRIDES;
+    if (!empty($IMAGE_OVERRIDES[$slot]) && is_file(SITE_ROOT . '/' . $IMAGE_OVERRIDES[$slot])) {
+        return $IMAGE_OVERRIDES[$slot];
+    }
+    return $IMAGE_SLOTS[$slot]['default'] ?? 'assets/img/placeholder.jpg';
+}
+
+function site_img(string $slot): string
+{
+    return file_url(site_img_path($slot));
+}
+
+/** Pixel size of a site image, for width/height attributes. */
+function img_size(string $relPath): array
+{
+    $info = @getimagesize(SITE_ROOT . '/' . ltrim($relPath, '/'));
+    return $info ? [$info[0], $info[1]] : [1200, 800];
+}
+
 function price_label(array $p): string
 {
-    if ($p['price'] === null || $p['price'] === '') {
+    if (!isset($p['price']) || $p['price'] === null || $p['price'] === '') {
         return 'Price on request';
     }
     $amount = '$' . number_format((float) $p['price'], 2);

@@ -1,0 +1,5 @@
+# Content managed from /admin on the live server — never committed, never overwritten by a deploy
+/data/*
+!/data/.htaccess
+/uploads/*
+!/uploads/.htaccess

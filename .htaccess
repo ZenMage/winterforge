@@ -14,7 +14,7 @@ ErrorDocument 404 /404.php
 # </IfModule>
 
 # Block hidden files, the deploy config and docs
-<FilesMatch "^\.|\.(md|yml|yaml|log|ini|sh)$">
+<FilesMatch "^\.|\.(md|yml|yaml|log|ini|sh|json|tmp)$">
   Require all denied
 </FilesMatch>
 <Files "LICENSE">

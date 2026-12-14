@@ -8,29 +8,26 @@ $active     = 'about';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="page-hero" style="--hero-bg:url('<?= e(img('forge.jpg')) ?>')">
+<section class="page-hero" style="--hero-bg:url('<?= e(site_img('forge')) ?>')">
   <div class="container">
     <p class="eyebrow">Est. <?= e(cfg('established')) ?></p>
     <h1>About the Forge</h1>
-    <p class="lead"><?= e(cfg('motto')) ?>. Finished by hand. Built for Ontario winters.</p>
+    <p class="lead"><?= txt_line('about_tagline') ?></p>
   </div>
 </section>
 
 <section class="section">
   <div class="container split about-split">
     <div class="split-body prose">
-      <!-- EDIT ME: this is starter copy. Replace it with your own story —
-           how you got into smithing, your shop, what you love to make. -->
       <h2>The story</h2>
-      <p>Winterforge lit its first fire in <?= e(cfg('established')) ?> and has been turning bar stock into useful, lasting things ever since: <?= years_forging() ?> years of hooks, hinges, hearth tools and commissions for homes across <?= e(cfg('region')) ?>.</p>
-      <p>The name says it all. When the snow is piled against the shop windows and the cold settles in, the forge is the warmest place around. That's when the best work happens.</p>
-      <p>Everything here is made the traditional way: heated in the forge, worked on the anvil and finished by hand. No laser cutting, no mass production. Just iron, fire and time.</p>
+      <?= txt_paras('about_story') ?>
       <?php if (cfg('owner_name')): ?>
         <p class="signature">— <?= e(cfg('owner_name')) ?>, blacksmith</p>
       <?php endif; ?>
     </div>
     <div class="split-media framed">
-      <img src="<?= e(img('winter-window.jpg')) ?>" alt="Frosted workshop window looking out on snowy Ontario woods" loading="lazy" width="600" height="1008">
+      <?php [$aw, $ah] = img_size(site_img_path('about')); ?>
+      <img src="<?= e(site_img('about')) ?>" alt="Inside the Winterforge workshop" loading="lazy" width="<?= $aw ?>" height="<?= $ah ?>">
     </div>
   </div>
 </section>
@@ -61,7 +58,7 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 
-<section class="cta-band" style="--cta-bg:url('<?= e(img('anvil.jpg')) ?>')">
+<section class="cta-band" style="--cta-bg:url('<?= e(site_img('anvil')) ?>')">
   <div class="container cta-inner">
     <h2>Let's make something</h2>
     <p>Questions, orders or a custom idea — the forge is always open to a good project.</p>
