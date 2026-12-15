@@ -14,6 +14,8 @@ Plain PHP (7.4+ / 8.x), no database and no build step. It runs on any cPanel hos
 | `about.php`   | The story of the forge                       |
 | `contact.php` | Contact / quote form (sends email)           |
 | `404.php`     | Not-found page                               |
+| `cart.php`, `checkout.php`, `order-complete.php` | Online shop: cart, Square checkout, thank-you page |
+| `square-webhook.php` | Receives instant updates from Square   |
 | `admin/`      | Admin panel (password protected)             |
 
 ## Admin panel: `https://winterforge.ca/admin/`
@@ -49,6 +51,34 @@ These folders are **not in git**, and a deploy never overwrites them. The files 
 **Back up `data/` and `uploads/`** (cPanel Backup, or download them from File Manager). They hold everything you've entered.
 
 Both folders are protected by their own `.htaccess`: `data/` is never served to the web, and nothing in `uploads/` can run as a script.
+
+## Square: online shop and two-way sync
+
+Set up in **Admin → Square**. Nothing is sold online until you connect Square, match your products and switch on online shopping.
+
+**How it works**
+
+- **Checkout:** the cart is on the site. "Checkout" opens Square's secure hosted checkout, which handles card, Apple Pay, Google Pay, HST and the shipping address. No card data touches this server. Shipping is **not** charged at checkout: you get an email with the customer's address and quote shipping yourself.
+- **Products sync both ways.** Name, description, price, category and photo:
+  - Edits in the admin go to Square immediately.
+  - Edits in Square come to the site within seconds through the webhook, or within 15 minutes through the scheduled sync.
+- **Stock syncs both ways.** Online sales, in-person/market sales and count changes in Square all update the website. Changing a count in the admin updates Square.
+- **Overselling:** before sending a customer to pay, the site re-checks live stock in Square. Square's API checkout links don't do this themselves.
+- **Deletes:** deleting a product in the admin also deletes it in Square, and you're warned first. Deleting or archiving an item in Square removes it from the website.
+- **New items made in Square** are added to the website hidden, unless you change that in settings.
+- **Conflicts:** whichever side changed last wins. An admin edit that hasn't reached Square yet (for example, Square was unreachable) is retried and is never overwritten by a pull.
+- Each product has one price and one stock count. For a Square item with several variations, the first variation is used.
+
+**Setup steps**
+
+1. **Connect.** Create an app at developer.squareup.com and paste its access token into Admin → Square. Use Sandbox to test, Production to go live.
+2. **Settings.** Choose the location and your HST tax.
+3. **Match products.** Same-name products are paired. Pick which side's details to keep, add website-only items to Square, and import Square-only items.
+4. **Webhooks.** In the Square app, add a webhook subscription to `https://www.winterforge.ca/square-webhook.php`. Events: `catalog.version.updated`, `inventory.count.updated`, `payment.updated`. Paste its signature key into Admin → Square. This needs HTTPS (AutoSSL) working on the domain.
+5. **Cron.** In cPanel → Cron Jobs, add a job every 15 minutes: `php -q /home/USERNAME/public_html/includes/cron-sync.php`.
+6. **Go live.** Tick "Turn on online shopping".
+
+The Square access token, webhook key, product links, orders and the sync log are all stored in `data/`. That folder is not in git and can't be reached from the web.
 
 ## Contact form
 

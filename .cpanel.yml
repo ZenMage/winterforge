@@ -16,6 +16,7 @@ deployment:
     - export DEPLOYPATH=$HOME/public_html/
     - /bin/mkdir -p $DEPLOYPATH $DEPLOYPATH/data $DEPLOYPATH/uploads
     - /bin/cp index.php shop.php custom.php about.php contact.php 404.php $DEPLOYPATH
+    - /bin/cp cart.php checkout.php order-complete.php square-webhook.php $DEPLOYPATH
     - /bin/cp .htaccess .user.ini favicon.ico robots.txt sitemap.xml $DEPLOYPATH
     - /bin/cp -R includes $DEPLOYPATH
     - /bin/cp -R assets $DEPLOYPATH

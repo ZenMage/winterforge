@@ -30,6 +30,11 @@ admin_header('Dashboard', 'dashboard');
     <span>Banner &amp; backgrounds</span>
     <small>Replace the home banner, the About page photo and the section backgrounds.</small>
   </a>
+  <a class="a-tile" href="<?= e(url('admin/square.php')) ?>">
+    <strong>Square</strong>
+    <span><?php if (!sq_connected()): ?>Not connected<?php elseif (!sq_linked()): ?>Connected — match products next<?php else: ?><?= shop_open() ? 'Online shop is on' : 'Synced · shop is off' ?><?php endif; ?></span>
+    <small>Online checkout, two-way product and stock sync with your Square account.</small>
+  </a>
   <a class="a-tile" href="<?= e(url('admin/settings.php')) ?>">
     <strong>Settings</strong>
     <span>Contact details</span>

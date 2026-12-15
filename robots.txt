@@ -2,5 +2,9 @@ User-agent: *
 Disallow: /includes/
 Disallow: /admin/
 Disallow: /data/
+Disallow: /cart.php
+Disallow: /checkout.php
+Disallow: /order-complete.php
+Disallow: /square-webhook.php
 
 Sitemap: https://www.winterforge.ca/sitemap.xml

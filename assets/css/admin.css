@@ -110,3 +110,31 @@ legend { padding: 0 .4rem; font-size: 1.1rem; }
 
 .a-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
 .a-photo-grid .a-card { margin: 0; }
+
+/* Square & stock */
+.a-sub { border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem 1rem .2rem; margin: 0 0 1rem; }
+.a-sub legend { font-size: .95rem; }
+.a-stock input { max-width: 8rem; }
+.a-badge-ok { color: var(--ok); border-color: rgba(127, 197, 154, .5); }
+.a-warn { color: #f3c969; }
+.a-muted { color: var(--muted); font-weight: 400; }
+.a-steps { margin: 0 0 1.2rem; padding-left: 1.3rem; }
+.a-steps li { margin-bottom: .45rem; }
+.a-copy { user-select: all; word-break: break-all; }
+.a-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.a-status p { margin: .3rem 0; }
+.a-status .a-actions form { margin: 0; }
+.a-inline-form { display: inline; margin: 0; }
+.a-log { list-style: none; margin: 0; padding: 0; font-size: .92rem; max-height: 340px; overflow: auto; }
+.a-log li { padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.a-log time { color: var(--muted); margin-right: .5rem; font-size: .85rem; }
+.a-log-error { color: #ffd0c8; }
+.a-log-warn { color: #f3dca0; }
+.a-match { display: grid; grid-template-columns: auto 1fr auto 1fr 11rem; gap: .5rem 1rem; align-items: center; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.a-match label { margin: 0 !important; }
+.a-match-side strong { display: block; color: var(--head); }
+.a-match-side span { color: var(--muted); font-size: .9rem; }
+@media (max-width: 760px) { .a-match { grid-template-columns: auto 1fr; } .a-match > span[aria-hidden] { display: none; } }
+.a-sep { margin-top: 1rem !important; padding-top: 1rem; border-top: 1px solid var(--line); }
+.a-form select { display: block; width: 100%; margin-top: .35rem; font: 400 1rem/1.5 "Source Sans 3", sans-serif; color: var(--head); background: #0e0c0a; border: 1px solid rgba(167, 161, 151, .35); border-radius: 6px; padding: .65rem .8rem; }
+.a-form input[type=number] { display: block; width: 100%; margin-top: .35rem; font: 400 1rem/1.5 "Source Sans 3", sans-serif; color: var(--head); background: #0e0c0a; border: 1px solid rgba(167, 161, 151, .35); border-radius: 6px; padding: .65rem .8rem; }

@@ -90,6 +90,12 @@ if (cfg('phone'))        { $schema['telephone'] = cfg('phone'); }
           <li><a href="<?= e(url($href)) ?>"<?= $key === $active ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li>
         <?php endforeach; ?>
       </ul>
+      <?php if (shop_open()): $cc = cart_count(); ?>
+        <a class="cart-link" href="<?= e(url('cart.php')) ?>" aria-label="Cart, <?= $cc ?> item<?= $cc === 1 ? '' : 's' ?>">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 20.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0zm8 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/></svg>
+          <span class="cart-label">Cart</span><?php if ($cc): ?><span class="cart-count"><?= $cc ?></span><?php endif; ?>
+        </a>
+      <?php endif; ?>
       <a class="btn btn-ember btn-sm nav-cta" href="<?= e(url('custom.php#start')) ?>">Request a Commission</a>
     </nav>
   </div>

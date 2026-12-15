@@ -84,6 +84,11 @@ $PRODUCTS = data_load('products');
 if ($PRODUCTS === null) {
     $PRODUCTS = require __DIR__ . '/products.php';
 }
+$PRODUCTS = array_map('product_normalize', $PRODUCTS);
+
+require __DIR__ . '/imaging.php';
+require __DIR__ . '/square.php';
+require __DIR__ . '/shop.php';
 
 /* ---------------------------------------------------------------------------
  * Helpers
@@ -125,6 +130,81 @@ function txt_paras(string $key): string
         }
     }
     return $out;
+}
+
+/** Fill in any missing product fields (older saved data, imports). */
+function product_normalize(array $p): array
+{
+    return array_merge([
+        'slug'        => '',
+        'name'        => '',
+        'category'    => '',
+        'price'       => null,
+        'from'        => false,
+        'image'       => 'assets/img/placeholder.jpg',
+        'summary'     => '',
+        'featured'    => false,
+        'visible'     => true,
+        // Shop & stock
+        'sell_online' => false,     // can be bought on the site (needs a price and Square)
+        'track_stock' => false,     // false = made to order, never sells out
+        'stock'       => 0,
+        // Square link
+        'square_item_id'      => '',
+        'square_variation_id' => '',
+        'square_version'      => 0,
+        'square_image_id'     => '',
+        'square_image_src'    => '',  // local image path that square_image_id was made from
+        'dirty'               => false, // local changes not yet in Square
+        'sync_error'          => '',
+        'updated_at'          => 0,
+    ], $p);
+}
+
+/** Save the product list. */
+function products_save(): bool
+{
+    global $PRODUCTS;
+    return data_save('products', array_values($PRODUCTS));
+}
+
+/** Index of a product by slug, or null. */
+function product_index(string $slug): ?int
+{
+    global $PRODUCTS;
+    foreach ($PRODUCTS as $i => $p) {
+        if ($p['slug'] === $slug) { return $i; }
+    }
+    return null;
+}
+
+/** Index of a product by its Square item ID, or null. */
+function product_index_by_square(string $itemId): ?int
+{
+    global $PRODUCTS;
+    if ($itemId === '') { return null; }
+    foreach ($PRODUCTS as $i => $p) {
+        if ($p['square_item_id'] === $itemId) { return $i; }
+    }
+    return null;
+}
+
+/** A unique slug for a new product name. */
+function product_unique_slug(string $name): string
+{
+    global $PRODUCTS;
+    $base = strtolower(trim($name));
+    if (function_exists('iconv')) {
+        $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $base);
+        if ($t !== false) { $base = $t; }
+    }
+    $base = trim(preg_replace('/[^a-z0-9]+/', '-', $base), '-') ?: 'item';
+    $base = substr($base, 0, 60);
+    $taken = array_column($PRODUCTS, 'slug');
+    $s = $base;
+    $n = 2;
+    while (in_array($s, $taken, true)) { $s = $base . '-' . $n++; }
+    return $s;
 }
 
 /** Visible products, in order. */

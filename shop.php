@@ -36,7 +36,11 @@ require __DIR__ . '/includes/header.php';
       <?= snowflake('flake') ?>
       <div>
         <h2 class="h3">Ordering</h2>
-        <?= txt_paras('shop_ordering') ?>
+        <?php if (shop_open()): ?>
+          <p>Pieces with an <strong>Add to cart</strong> button can be bought right here: you pay on Square's secure checkout, and we email you a shipping quote for your address afterwards. Everything else is made to order — send an enquiry and I'll confirm the price and timing.</p>
+        <?php else: ?>
+          <?= txt_paras('shop_ordering') ?>
+        <?php endif; ?>
         <p><?= e(cfg('tax_note')) ?> <?= e(cfg('shipping_note')) ?></p>
       </div>
     </div>

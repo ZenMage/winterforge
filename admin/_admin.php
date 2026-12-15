@@ -189,77 +189,7 @@ function save_uploaded_image(array $file, string $subdir, int $maxW, ?string &$e
         $error = 'The upload didn\'t complete. Please try again.';
         return null;
     }
-
-    $info  = @getimagesize($file['tmp_name']);
-    $types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png'];
-    if (defined('IMAGETYPE_WEBP')) { $types[IMAGETYPE_WEBP] = 'webp'; }
-    if (!$info || !isset($types[$info[2]])) {
-        $error = 'Please upload a JPG, PNG or WebP photo. (On iPhone, set Camera → Formats → "Most Compatible" or share the photo as JPEG.)';
-        return null;
-    }
-
-    $dir = UPLOAD_DIR . '/' . $subdir;
-    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
-        $error = 'Could not create the uploads folder on the server.';
-        return null;
-    }
-    $name = date('Ymd') . '-' . bin2hex(random_bytes(6));
-
-    // Re-encode with GD when available: strips metadata (incl. GPS), fixes rotation, resizes.
-    if (function_exists('imagecreatetruecolor')) {
-        @ini_set('memory_limit', '512M');
-        $src = null;
-        switch ($info[2]) {
-            case IMAGETYPE_JPEG: $src = @imagecreatefromjpeg($file['tmp_name']); break;
-            case IMAGETYPE_PNG:  $src = @imagecreatefrompng($file['tmp_name']); break;
-            default:             $src = function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file['tmp_name']) : null;
-        }
-        if ($src) {
-            if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
-                $exif = @exif_read_data($file['tmp_name']);
-                $o = (int) ($exif['Orientation'] ?? 1);
-                if ($o === 3) { $src = imagerotate($src, 180, 0); }
-                elseif ($o === 6) { $src = imagerotate($src, -90, 0); }
-                elseif ($o === 8) { $src = imagerotate($src, 90, 0); }
-            }
-            $w = imagesx($src);
-            $h = imagesy($src);
-            $nw = min($w, $maxW);
-            $nh = (int) round($h * $nw / $w);
-            $dst = imagecreatetruecolor($nw, $nh);
-            imagefill($dst, 0, 0, imagecolorallocate($dst, 22, 19, 16));   // dark backdrop for transparent PNGs
-            imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
-            imageinterlace($dst, true);
-            $rel = 'uploads/' . $subdir . '/' . $name . '.jpg';
-            $ok  = imagejpeg($dst, SITE_ROOT . '/' . $rel, 84);
-            imagedestroy($src);
-            imagedestroy($dst);
-            if ($ok) {
-                return $rel;
-            }
-        }
-    }
-
-    // Fallback: keep the original file.
-    $rel = 'uploads/' . $subdir . '/' . $name . '.' . $types[$info[2]];
-    if (!move_uploaded_file($file['tmp_name'], SITE_ROOT . '/' . $rel)) {
-        $error = 'Could not save the photo on the server.';
-        return null;
-    }
-    return $rel;
-}
-
-/** Delete a previously uploaded file (never touches built-in assets). */
-function delete_upload(?string $rel): void
-{
-    if (!$rel || strpos($rel, 'uploads/') !== 0) {
-        return;
-    }
-    $path = realpath(SITE_ROOT . '/' . $rel);
-    $root = realpath(UPLOAD_DIR);
-    if ($path && $root && strpos($path, $root . DIRECTORY_SEPARATOR) === 0 && is_file($path)) {
-        @unlink($path);
-    }
+    return store_image_file($file['tmp_name'], $subdir, $maxW, true, $error);
 }
 
 /* ---------------------------------------------------------------------------
@@ -273,6 +203,7 @@ function admin_header(string $title, string $active = ''): void
         'products'  => ['Products', 'admin/products.php'],
         'text'      => ['Page Text', 'admin/text.php'],
         'photos'    => ['Site Photos', 'admin/photos.php'],
+        'square'    => ['Square', 'admin/square.php'],
         'settings'  => ['Settings', 'admin/settings.php'],
     ];
     $logged = !empty($_SESSION['admin_at']);
